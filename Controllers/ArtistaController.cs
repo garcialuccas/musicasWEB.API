@@ -32,6 +32,13 @@ namespace musicasWEB.API.Controllers
 
         }
 
+        [HttpGet]
+        public async Task<IActionResult> listarPaginado([FromQuery] int pagina = 1, [FromQuery] int tamanhoPagina = 10, [FromQuery] string? busca = null)
+        {
+            var (items, total) = await _context.listarPaginado(pagina, tamanhoPagina, busca);
+            return Ok(new { items, total, pagina, tamanhoPagina });
+        }
+
         [HttpPost("CadastrarArtista")]
         public async Task<IActionResult> postAlbum([FromForm] ArtistaDTO albumDTO)
         {
@@ -96,6 +103,24 @@ namespace musicasWEB.API.Controllers
                 await _context.deletar(id);
 
                 return NoContent();
+            }
+            catch (Exception)
+            {
+                return BadRequest();
+            }
+        }
+
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> buscarPorId(Guid id)
+        {
+            try
+            {
+                var artista = await _context.buscarPorId(id);
+
+                if (artista == null)
+                    return NotFound(new { mensagem = "Artista não encontrado." });
+
+                return Ok(artista);
             }
             catch (Exception)
             {

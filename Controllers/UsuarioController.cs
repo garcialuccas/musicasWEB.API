@@ -4,6 +4,7 @@ using musicasWEB.API.DTO;
 using musicasWEB.API.DTOs;
 using musicasWEB.API.Interfaces;
 using musicasWEB.API.Models;
+using musicasWEB.API.Utils;
 
 namespace musicasWEB.API.Controllers
 {
@@ -41,7 +42,7 @@ namespace musicasWEB.API.Controllers
                 {
                     Nome = albumDTO.Nome!,
                     Email = albumDTO.email!,
-                    Senha = albumDTO.senha!,
+                    Senha = Criptografia.GerarHash(albumDTO.senha!),
                     TipoUsuario = albumDTO.tipoUsuario!,
                     Ativo = true
                 };

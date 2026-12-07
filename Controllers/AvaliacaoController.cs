@@ -31,6 +31,19 @@ namespace musicasWEB.API.Controllers
 
         }
 
+        [HttpGet("Musica/Avaliacao/{id:Guid}")]
+        public async Task<IActionResult> listarAvaliacoesPorMusica(Guid id)
+        {
+            try
+            {
+                return Ok(await _context.listarAvaliacoesMusica(id));
+            }
+            catch
+            {
+                return BadRequest();
+            }
+        }
+
         [HttpPost("CadastrarAvaliacao")]
         public async Task<IActionResult> postAlbum([FromForm] AvaliacaoDTO albumDTO)
         {

@@ -28,7 +28,6 @@ public class LoginController : ControllerBase
     }
 
     [HttpPost]
-    [AllowAnonymous]
     public async Task<IActionResult> Entrar([FromBody] LoginDTO dto)
     {
         var usuario = await _usuarioRepository.buscarPorEmailSenha(dto.Email, dto.Senha);

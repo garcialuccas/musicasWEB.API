@@ -25,6 +25,8 @@ namespace musicasWEB.API.DTO
 
         public Guid? IdGenero { get; set; }
 
+        public string? LinkMusica { get; set; }
+
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (ArquivoImagem is not null && !string.IsNullOrWhiteSpace(ImagemCapa))

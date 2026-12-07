@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using musicasWEB.API.DTO;
 using musicasWEB.API.Interfaces;
 using musicasWEB.API.Models;
+using musicasWEB.API.Services;
 
 namespace musicasWEB.API.Controllers
 {
@@ -14,16 +15,35 @@ namespace musicasWEB.API.Controllers
     {
 
         private readonly IGenericsRepository<Genero> _repository;
+        private readonly IImagemService _imageService;
 
-        public GeneroController(IGenericsRepository<Genero> repository)
+        public GeneroController(IGenericsRepository<Genero> repository, IImagemService imageService)
         {
             _repository = repository;
+            _imageService = imageService;
         }
 
         [HttpPost]
         public async Task<IActionResult> cadastrar([FromForm] GeneroDTO dto)
         {
-            var g = new Genero { Nome = dto.Nome };
+            if (dto.ArquivoImagem is not null && !_imageService.IsConfigured)
+            {
+                return Problem("Configure as credenciais do Cloudinary para enviar imagens.", statusCode: 503);
+            }
+
+            string? novaUrl = null;
+
+            try
+            {
+                if (dto.ArquivoImagem is not null)
+                {
+                    novaUrl = await _imageService.UploadImageAsync(dto.ArquivoImagem, ImageFolder.Musicas);
+                }
+            }
+            catch (ArgumentException erro) { return BadRequest(erro.Message); }
+            catch (HttpRequestException) { return Problem("Falha ao enviar foto ao Clodinary.", statusCode: 502); }
+
+            var g = new Genero { Nome = dto.Nome, FotoGenero = novaUrl ?? (string.IsNullOrWhiteSpace(dto.FotoGenero) ? null : dto.FotoGenero) };
             try
             {
                 await _repository.cadastrar(g);
@@ -50,14 +70,34 @@ namespace musicasWEB.API.Controllers
         public async Task<IActionResult> atualizar(Guid id, [FromForm] GeneroDTO dto)
         {
             var g = await _repository.buscarPorId(id);
-
             if (g is null) return NotFound();
 
-            if (dto.Nome is null) return NoContent();
+            if (dto.ArquivoImagem is not null && !_imageService.IsConfigured)
+            {
+                return Problem("Configure as credenciais do Cloudinary para enviar imagens.", statusCode: 503);
+            }
+
+            string? novaUrl = null;
 
             try
             {
-                _repository.atualizar(id, new Genero { Nome = dto.Nome });
+                if (dto.ArquivoImagem is not null)
+                {
+                    novaUrl = await _imageService.UploadImageAsync(dto.ArquivoImagem, ImageFolder.Musicas);
+                }
+            }
+            catch (ArgumentException erro) { return BadRequest(erro.Message); }
+            catch (HttpRequestException) { return Problem("Falha ao enviar foto ao Cloudinary.", statusCode: 502); }
+
+            var fotoAtualizada = novaUrl ?? (string.IsNullOrWhiteSpace(dto.FotoGenero) ? g.FotoGenero : dto.FotoGenero);
+
+            try
+            {
+                _repository.atualizar(id, new Genero
+                {
+                    Nome = dto.Nome ?? g.Nome,
+                    FotoGenero = fotoAtualizada
+                });
             }
             catch (DbUpdateException erro) when (erro.GetBaseException() is SqlException { Number: 2601 or 2627 })
             {

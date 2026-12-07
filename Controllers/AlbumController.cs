@@ -32,6 +32,13 @@ namespace musicasWEB.API.Controllers
 
         }
 
+        [HttpGet]
+        public async Task<IActionResult> listarPaginado([FromQuery] int pagina = 1, [FromQuery] int tamanhoPagina = 10, [FromQuery] string? busca = null)
+        {
+            var (items, total) = await _context.listarPaginado(pagina, tamanhoPagina, busca);
+            return Ok(new { items, total, pagina, tamanhoPagina });
+        }
+
         [HttpGet("ListaMusicasPorAlbums/{id:guid}")]
         public async Task<IActionResult> listaAlbums(Guid id)
         {
@@ -131,6 +138,22 @@ namespace musicasWEB.API.Controllers
             }
             catch (Exception)
             {
+                return BadRequest();
+            }
+        }
+
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> buscarPorId(Guid id)
+        {
+            try
+            {
+                var busca = await _context.buscarPorId(id);
+
+                if (busca == null) return NotFound();
+
+                return StatusCode(200, busca);
+            }
+            catch {
                 return BadRequest();
             }
         }

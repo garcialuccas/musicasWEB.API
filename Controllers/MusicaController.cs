@@ -88,7 +88,8 @@ namespace musicasWEB.API.Controllers
             var atual = await _repository.buscarPorId(id);
             if (atual == null) return NotFound();
 
-            if (dto.ArquivoImagem is not null && !_imageService.IsConfigured) return Problem("Configure as credenciais do Cloudinary para enviar imagens.", statusCode: 503);
+            if (dto.ArquivoImagem is not null && !_imageService.IsConfigured)
+                return Problem("Configure as credenciais do Cloudinary para enviar imagens.", statusCode: 503);
 
             string? novaUrl = null;
 
@@ -102,20 +103,22 @@ namespace musicasWEB.API.Controllers
             catch (ArgumentException erro) { return BadRequest(erro.Message); }
             catch (HttpRequestException) { return Problem("Falha ao enviar a capa ao Cloudinary.", statusCode: 502); }
 
+            // Prioriza o novo upload; se não houver, usa a string do DTO (se não for nula/vazia); por fim, mantém a atual
             var imagem = novaUrl ?? (string.IsNullOrWhiteSpace(dto.ImagemCapa) ? atual.ImagemCapa : dto.ImagemCapa);
 
             try
             {
                 await _repository.atualizar(id, new Musica
                 {
-                    Nome = dto.Nome,
-                    Duracao = dto.Duracao,
-                    Letra = dto.Letra,
-                    IdGenero = dto.IdGenero,
-                    DataLancamento = dto.DataLancamento,
-                    IdAlbum = dto.IdAlbum,
+                    Nome = dto.Nome ?? atual.Nome,
+                    Duracao = dto.Duracao == 0 ? atual.Duracao : dto.Duracao,
+                    Letra = dto.Letra ?? atual.Letra,
+                    IdGenero = dto.IdGenero ?? atual.IdGenero,
+                    DataLancamento = dto.DataLancamento ?? atual.DataLancamento,
+                    IdAlbum = dto.IdAlbum ?? atual.IdAlbum,
                     IdArtista = dto.IdArtista,
-                    ImagemCapa = novaUrl ?? (string.IsNullOrWhiteSpace(dto.ImagemCapa) ? null : dto.ImagemCapa)
+                    ImagemCapa = imagem,
+                    LinkMusica = dto.LinkMusica ?? atual.LinkMusica
                 });
             }
             catch
@@ -124,11 +127,11 @@ namespace musicasWEB.API.Controllers
                 throw;
             }
 
-            if (!string.IsNullOrWhiteSpace(atual.ImagemCapa) && atual.ImagemCapa != imagem) await _imageService.DeleteImageAsync(atual.ImagemCapa);
+            if (!string.IsNullOrWhiteSpace(atual.ImagemCapa) && atual.ImagemCapa != imagem)
+                await _imageService.DeleteImageAsync(atual.ImagemCapa);
 
             return NoContent();
         }
-
         [HttpDelete("{id:Guid}")]
         public async Task<IActionResult> excluir(Guid id)
         {

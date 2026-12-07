@@ -3,20 +3,11 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
-using musicasWEB.API.Repositories;
 
 namespace musicasWEB.API.Models;
 
-public partial class Musica : Classe
+public partial class Musica
 {
-    [NotMapped]
-    public new Guid Id
-    {
-        get => IdMusica;
-        set => IdMusica = value;
-    }
-
-
     [Key]
     [Column("idMusica")]
     public Guid IdMusica { get; set; }
@@ -48,6 +39,10 @@ public partial class Musica : Classe
 
     [Column("idGenero")]
     public Guid? IdGenero { get; set; }
+
+    [Column("linkMusica")]
+    [Unicode(false)]
+    public string? LinkMusica { get; set; }
 
     [InverseProperty("IdMusicaNavigation")]
     public virtual ICollection<Avaliacao> Avaliacao { get; set; } = new List<Avaliacao>();

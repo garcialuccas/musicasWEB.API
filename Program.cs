@@ -93,9 +93,9 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options => {
     options.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "Plot.WebAPI",
+        Title = "vozzy.WEBApi",
         Version = "v1",
-        Description = "API de filmes, gênero e usuários."
+        Description = "API de músicas e comentários!"
     });
 
 
@@ -108,31 +108,27 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontEnd", policy =>
     {
-        policy.WithOrigins("http://localhost:3000").AllowAnyHeader().AllowAnyMethod();
+        policy.WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod();
     });
 });
 
-
 var app = builder.Build();
-
 
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Plot.WebAPI v1");
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "vozzy.WebAPI v1");
         options.RoutePrefix = string.Empty;
     });
     app.MapGet("/swagger", () => Results.Redirect("/"));
 }
-
 
 app.UseHttpsRedirection();
 app.UseCors("FrontEnd");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-
 
 app.Run();

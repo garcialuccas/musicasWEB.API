@@ -34,15 +34,52 @@ namespace musicasWEB.API.Repositories
             if (objetoBanco == null)
                 throw new Exception("Objeto não encontrado.");
 
-            entity.Id = id;
 
-            _context.Entry(objetoBanco).CurrentValues.SetValues(entity);
+            var entry = _context.Entry(objetoBanco);
+            var keyNames = entry.Metadata.FindPrimaryKey()!
+                .Properties
+                .Select(p => p.Name);
+
+            foreach (var property in entry.CurrentValues.Properties)
+            {
+                if (keyNames.Contains(property.Name))
+                    continue;
+
+                var newValue = typeof(T).GetProperty(property.Name)?.GetValue(entity);
+                entry.CurrentValues[property] = newValue;
+            }
+
+            // Garante que a chave primária original (IdArtista, IdAlbum, etc.) não seja sobrescrita por Guid.Empty
+            var pkName = entry.Metadata.FindPrimaryKey()?.Properties.FirstOrDefault()?.Name;
+            if (pkName != null)
+            {
+                entry.Property(pkName).CurrentValue = id;
+                entry.Property(pkName).IsModified = false;
+            }
+
             await _context.SaveChangesAsync();
         }
 
-        public async Task<T> buscarPorId(Guid id)
+        public async Task<T?> buscarPorId(Guid id)
         {
-            return await _dbSet.FindAsync(id);
+            var entityType = _context.Model.FindEntityType(typeof(T));
+            var pkName = entityType?.FindPrimaryKey()?.Properties.FirstOrDefault()?.Name;
+
+            if (pkName == null)
+                return null;
+
+            IQueryable<T> query = _dbSet.AsNoTracking();
+
+            if (entityType != null)
+            {
+                // Carrega apenas relacionamentos diretos (FKs), evitando trazer listas gigantes ou ciclos JSON
+                foreach (var navigation in entityType.GetNavigations().Where(n => !n.IsCollection))
+                {
+                    query = query.Include(navigation.Name);
+                }
+            }
+
+            return await query.FirstOrDefaultAsync(e => EF.Property<Guid>(e, pkName) == id);
         }
 
         public async Task<Album> ListaDeMusica(Guid id)
@@ -80,6 +117,11 @@ namespace musicasWEB.API.Repositories
             return await _dbSet.ToListAsync();
         }
 
+        public async Task<List<Avaliacao>> listarAvaliacoesMusica(Guid id)
+        {
+            return await _context.Avaliacao.Where(x => x.IdMusica == id).Include(x => x.IdUsuarioNavigation).ToListAsync();
+        }
+
         public async Task<(List<T> lista, int total)> listarPaginado(int pagina = 1, int tamanhoPagina = 10, string? busca = null)
         {
             if (pagina < 1) pagina = 1;
@@ -106,6 +148,11 @@ namespace musicasWEB.API.Repositories
             else if (pkName != null)
             {
                 query = query.OrderBy(i => EF.Property<Guid>(i, pkName));
+            }
+
+            if (typeof(T) == typeof(Musica))
+            {
+                query = query.Include("IdAlbumNavigation").Include("IdArtistaNavigation");
             }
 
             var items = await query
