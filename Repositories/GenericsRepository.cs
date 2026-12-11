@@ -94,6 +94,14 @@ namespace musicasWEB.API.Repositories
             return buscaId;
         }
 
+        public async Task<List<Musica>> ListaMusicaAlbum(Guid id)
+        {
+            var busca = await _context.Musica.Where(m => m.IdArtista == id).Include(m => m.IdAlbumNavigation).AsNoTracking().ToListAsync();
+
+            if (busca == null) return null;
+
+            return busca;
+        }
 
         public async Task cadastrar(T entity)
         {

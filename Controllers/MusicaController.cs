@@ -1,4 +1,5 @@
 ﻿using CloudinaryDotNet.Actions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using musicasWEB.API.DTO;
@@ -23,6 +24,7 @@ namespace musicasWEB.API.Controllers
         }
 
         [HttpPost]
+        
         public async Task<IActionResult> cadastrar([FromForm] MusicaDTO dto)
         {
             if (dto.ArquivoImagem is not null && !_imageService.IsConfigured)

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Identity.Client;
 using musicasWEB.API.DTO;
 using musicasWEB.API.DTOs;
 using musicasWEB.API.Interfaces;
@@ -30,6 +31,19 @@ namespace musicasWEB.API.Controllers
                 return BadRequest();
             }
 
+        }
+
+        [HttpGet("Artista/Musicas/{id:guid}")]
+        public async Task<IActionResult> listaMusicas(Guid id)
+        {
+            try
+            {
+                return Ok(await _context.ListaMusicaAlbum(id));
+            }
+            catch (Exception)
+            {
+                return BadRequest();
+            }
         }
 
         [HttpGet]

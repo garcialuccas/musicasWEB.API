@@ -17,5 +17,7 @@ namespace musicasWEB.API.Interfaces
         Task<(List<T> lista, int total)> listarPaginado(int pagina = 1, int tamanhoPagina = 10, string? busca = null);
 
         Task<List<Avaliacao>> listarAvaliacoesMusica(Guid id);
+
+        Task<List<Musica>> ListaMusicaAlbum(Guid id);
     }
 }
