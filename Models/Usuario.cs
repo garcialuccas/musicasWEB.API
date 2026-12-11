@@ -26,6 +26,7 @@ public partial class Usuario
     [Column("senha")]
     [StringLength(255)]
     [Unicode(false)]
+    [System.Text.Json.Serialization.JsonIgnore]
     public string Senha { get; set; } = null!;
 
     [Column("tipoUsuario")]

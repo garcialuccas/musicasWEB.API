@@ -45,7 +45,7 @@ namespace musicasWEB.API.Controllers
         }
 
         [HttpPost("CadastrarAvaliacao")]
-        public async Task<IActionResult> postAlbum([FromForm] AvaliacaoDTO albumDTO)
+        public async Task<IActionResult> postAlbum([FromBody] AvaliacaoDTO albumDTO)
         {
             try
             {
